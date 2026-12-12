@@ -52,3 +52,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 *.swp
+
+# SQLite database of this project
+backend/storage/
