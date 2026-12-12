@@ -13,7 +13,7 @@ npm run seed             # loads the official dataset from data/, can be repeate
 npm start                # http://localhost:5000/api/health
 ```
 
-If port 5000 is busy, change `PORT` in `.env`.
+If port 5000 is busy, change `PORT` in `.env`. Deployment is described in [DEPLOY.md](../DEPLOY.md).
 
 | Command | What it does |
 |---|---|
@@ -145,6 +145,7 @@ The courses of the dataset work too, on fresh data: `npm run loadtest -- CSC366`
 3. Rate limits: 20 failed logins per 15 minutes per IP, 30 registrations per minute per student, 1500 requests per minute per IP in total.
 4. 5-second in-memory cache for the course list, cleared when seats change. Lists select only the needed fields.
 5. A staggered registration slot for every student.
+6. At most 3 passwords are checked at the same time (`src/utils/checkPassword.js`). bcrypt uses Node's 4 background threads, so without this queue a rush of logins would block every other answer.
 
 ## Grading scale (`data/grading_scale.json`)
 

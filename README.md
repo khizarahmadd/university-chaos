@@ -1,6 +1,8 @@
 # University Chaos: Smart Registration & Fee Portal
 
-CITE 2026 Web Competition, COMSATS Abbottabad. Students pay their fee, register for courses without overbooking, see their date sheet, take online exams and see their results. Admins and teachers manage all of it, and anyone can verify a fee challan.
+CITE 2026 Web Competition, COMSATS Abbottabad. Students pay their fee, register for courses without overbooking, see their date sheet, take online exams and see their results. Admins and teachers manage all of it, and anyone can verify a fee challan. The portal is designed for a fictional university, the University of Infinite Loops.
+
+**Two-page summary:** [docs/Project-Summary.pdf](docs/Project-Summary.pdf)
 
 ## Team
 
@@ -11,18 +13,19 @@ CITE 2026 Web Competition, COMSATS Abbottabad. Students pay their fee, register 
 
 ## What it does
 
+- **Portal home:** shows who you are, the one thing to do next, and a box for every section.
 - **Fee and challan:** one challan per student and term, simulated payment, a unique verification code and a QR code. Anyone can check if a challan is genuine, unpaid, rejected or fake.
 - **Course registration:** live seat numbers, an 18 credit hour limit, and a waitlist that gives free seats to the next student automatically.
 - **Date sheet:** room and student clashes are detected before publishing, and later changes are marked as revised.
 - **Online exams:** server-side timer, automatic saving, automatic submission and grading.
 - **Results:** GPA, CGPA, grading scale, marks correction and CSV export.
-- **Admin dashboard:** students, courses, challans, registration windows and reports.
+- **Admin portal:** students, courses, challans, registration windows and reports.
 
 ## Technology
 
 | Part | Technology |
 |---|---|
-| `frontend/` | React 19, Vite, React Router, GSAP (stamp animation) |
+| `frontend/` | React 19, Vite, React Router, GSAP and WebGL for the animations |
 | `backend/` | Node.js, Express 5, SQLite (built into Node), JWT, bcrypt |
 | `screenshots/` | Student, admin and verify pages |
 
@@ -84,25 +87,25 @@ Step-by-step for Render (free), Railway (persistent volume) and a VPS: **[DEPLOY
 | FA24-BAI-002 | Student@123 | student | Bilal, already 17 credit hours |
 | FA25-BCS-001 | Student@123 | student | Maryam, registration window closed |
 
-A login belongs to one browser tab, so two students can be logged in side by side in two tabs.
+Students log in at `/login/student`, admins and teachers at `/login/admin`. A login belongs to one browser tab, so two students can be logged in side by side in two tabs.
 
 Challans for the verify page: `CH-2027S-00040` with code `T3VPD4EV` is genuine, `CH-2027S-00009` is unpaid, `CH-2027S-00045` is rejected, `CH-2027S-93939` does not exist.
 
 ## Screenshots
 
-| Log in | Paid challan |
+| Front page | Student portal |
 |---|---|
-| ![Log in page](screenshots/01-login.png) | ![Paid fee challan](screenshots/05-fee-paid.png) |
-| **Course registration** | **Admin dashboard** |
-| ![Course registration](screenshots/06-registration.png) | ![Admin dashboard](screenshots/09-admin-dashboard.png) |
+| ![Front page](screenshots/01-landing.jpg) | ![Student portal](screenshots/05-student-portal.jpg) |
+| **Course registration** | **Admin portal** |
+| ![Course registration](screenshots/07-registration.jpg) | ![Admin portal](screenshots/12-admin-portal.jpg) |
 
 All of them are in [screenshots/](screenshots/).
 
 ## Pages
 
-- **Public:** log in, verify a challan
-- **Student:** dashboard, fee and challan, course registration, my courses, my date sheet, take exam, my results, notifications
-- **Admin:** dashboard, courses, challans, registration and reports, exams and date sheet, results, students
+- **Public:** front page, student log in, admin log in, verify a challan
+- **Student:** portal home, fee and challan, course registration, my courses, my date sheet, take exam, my results, notifications
+- **Admin:** portal home, courses, challans, registration and reports, exams and date sheet, results, students
 - **Teacher:** exams and date sheet, results
 
 ## How the important parts work
@@ -135,11 +138,15 @@ PASS
 
 ## Load handling techniques
 
-1. Pagination and filters on large lists
-2. Database indexes on the searched fields
-3. Rate limits on login, registration and the whole API
+1. A staggered registration slot for every student (`ENFORCE_SLOTS=true` blocks early access)
+2. Pagination and filters on large lists
+3. Database indexes on the searched fields
 4. A 5-second cache for the course list
-5. A staggered registration slot for every student
+5. Rate limits on login, registration and the whole API
+6. Password checks wait in a short queue, so a rush of logins never slows down the other pages
+7. Small answers, loading states and "Try again" messages on every page
+
+Measured on one laptop with 200 students logging in and opening their portal at the same moment: 1,600 requests in about 5 seconds, none failed, and 95% of the course lists were answered within 15 ms.
 
 ## Grading scale
 
