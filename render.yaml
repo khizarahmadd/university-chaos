@@ -1,0 +1,22 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Push this file, then in Render: New -> Blueprint -> pick this repo. One click.
+#
+# NOTE: the free plan has no persistent disk. The container seeds itself on boot,
+# so a deploy or a restart resets the demo data. Every other Render plan can attach
+# a disk at /app/backend/storage to keep it.
+services:
+  - type: web
+    name: university-chaos
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENFORCE_SLOTS
+        value: "false"

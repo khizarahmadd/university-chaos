@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/storage
+**/*.log
+.git
+.gitignore
+.github
+screenshots
+docs
+README.md
+CONTRIBUTING.md
+DEPLOY.md
+.env
+.env.*
+!.env.example
+backend/.env
