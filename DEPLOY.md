@@ -22,6 +22,7 @@ https://your-app.example.com      ->  Express
 | Env `JWT_SECRET` | long random string | without it a new secret is generated each boot and every session is logged out |
 | Env `PORT` | set by the host | the server reads it |
 | Env `DB_FILE` | `storage/university_chaos.db` | relative to `backend/` |
+| Env `SEED_IF_EMPTY` | `true` (already set in the Dockerfile) | fills an empty database with the demo data at the start |
 | Env `TRUST_PROXY` | `1` (default) | number of proxies in front, so the rate limits see each visitor's own IP |
 | Env `TIMEZONE` | `Asia/Karachi` (default) | cloud servers run on UTC; "registrations today" needs the local day |
 
@@ -62,6 +63,14 @@ With a persistent volume, delete the database file or run `npm run seed` in the 
 
 Because the volume is mounted, the container sees an existing database after the first boot and
 runs `npm run seed` only once. Deploys keep everyone's data.
+
+## A host without Docker
+
+The `package.json` in the main folder builds and starts everything with two commands:
+
+- Build command: `npm run build`
+- Start command: `npm start`
+- Node version 24, and the variables `JWT_SECRET` and `SEED_IF_EMPTY=true`
 
 ## Option C — Any VPS with Docker (DigitalOcean, Vultr, Oracle free tier)
 

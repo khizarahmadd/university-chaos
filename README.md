@@ -69,8 +69,8 @@ To scan the QR code of a challan with a phone, start the frontend with `npm run 
 The backend serves the built frontend too, so the whole app is **one service** on one URL.
 
 ```bash
-cd frontend && npm ci && npm run build   # creates frontend/dist
-cd ../backend && npm start               # serves /api and the site on the same port
+npm run build   # in the main folder: installs both parts and builds the website
+npm start       # serves /api and the website on the same port
 ```
 
 Step-by-step for Render (free), Railway (persistent volume) and a VPS: **[DEPLOY.md](DEPLOY.md)**.
@@ -167,7 +167,6 @@ CGPA = sum(points x credit hours) / sum(credit hours)
 - The cache and rate limits live in the memory of one server. Several servers would need Redis.
 - SQLite allows one writer at a time, which is enough for this load. A larger system would use PostgreSQL or MongoDB.
 - Seat numbers are refreshed every 5 seconds, not pushed live.
-- `npm run dev` is for the demo. For production, run `npm run build` in `frontend/` and start
-  the backend: it serves `frontend/dist` and `/api` on the same port (see [DEPLOY.md](DEPLOY.md)).
+- `npm run dev` is for the demo. For production use the two commands under [Deploy](#deploy): the backend then serves the built website and `/api` on the same port.
 
 The full API list, all assumptions and a manual test checklist are in [backend/README.md](backend/README.md). The competition requirements are in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).

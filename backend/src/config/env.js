@@ -21,5 +21,6 @@ module.exports = {
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h',
   ENFORCE_SLOTS: process.env.ENFORCE_SLOTS === 'true',
   TRUST_PROXY: Number(process.env.TRUST_PROXY || 1),
+  SEED_IF_EMPTY: process.env.SEED_IF_EMPTY === 'true',
   MAX_CREDIT_HOURS: 18,
 };

@@ -13,7 +13,8 @@ RUN npm run build
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production \
     PORT=5000 \
-    DB_FILE=storage/university_chaos.db
+    DB_FILE=storage/university_chaos.db \
+    SEED_IF_EMPTY=true
 
 # glibc image (not Alpine): bcrypt's prebuilt binary and node:sqlite both need it.
 WORKDIR /app/backend
@@ -27,7 +28,6 @@ EXPOSE 5000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=25s \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||5000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-# Seed only when there is no database yet: on a host with a persistent disk this
-# keeps the data across restarts, on an ephemeral host every boot starts fresh.
-# --quick: a free host has very little CPU, and 200 password hashes would take minutes.
-CMD ["sh", "-c", "if [ ! -f \"$DB_FILE\" ]; then node --disable-warning=ExperimentalWarning scripts/seed.js --quick; fi; exec node --disable-warning=ExperimentalWarning src/server.js"]
+# The server fills an empty database itself (SEED_IF_EMPTY): on a host with a persistent
+# disk the data survives restarts, on an ephemeral host every boot starts fresh.
+CMD ["node", "--disable-warning=ExperimentalWarning", "src/server.js"]

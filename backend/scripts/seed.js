@@ -1,6 +1,5 @@
 // Loads the official dataset from backend/data. Can be run again and again:
 // it clears every table first, so the result is always the same.
-// "--quick" is for a small cloud server, see below.
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
@@ -17,12 +16,11 @@ function lookup(map, key, what) {
   return map.get(key);
 }
 
-async function seed() {
+async function seed({ quick = false } = {}) {
   const users = load('users');
   console.log(`Hashing ${users.length} passwords...`);
   // Every user gets an own salt. A small cloud server would need minutes for 200
-  // hashes on every start, so "--quick" hashes each of the demo passwords once.
-  const quick = process.argv.includes('--quick');
+  // hashes, so its automatic seed hashes each of the demo passwords only once.
   const known = new Map();
   const hash = (password) => {
     if (!quick) return bcrypt.hash(password, 10);
@@ -124,7 +122,11 @@ async function seed() {
   ].map(([rollNumber, password, role, note]) => ({ rollNumber, password, role, note })));
 }
 
-seed().catch((err) => {
-  console.error('Seed failed, the old data was kept:', err.message);
-  process.exit(1);
-});
+module.exports = seed;
+
+if (require.main === module) {
+  seed().catch((err) => {
+    console.error('Seed failed, the old data was kept:', err.message);
+    process.exit(1);
+  });
+}
