@@ -1,0 +1,13 @@
+# Normalize line endings so Windows/macOS teammates don't fight the diff
+* text=auto
+
+*.sh        text eol=lf
+*.png       binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.pdf       binary
+*.zip       binary
+package-lock.json  text eol=lf
+pnpm-lock.yaml     text eol=lf
+yarn.lock          text eol=lf
