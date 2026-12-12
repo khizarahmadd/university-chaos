@@ -22,4 +22,5 @@ setInterval(() => {
   }
 }, 15000).unref();
 
-process.on('SIGINT', () => server.close(() => process.exit(0)));
+// Ctrl+C sends SIGINT, a cloud host sends SIGTERM.
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));

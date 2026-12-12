@@ -1,5 +1,6 @@
 // Loads the official dataset from backend/data. Can be run again and again:
 // it clears every table first, so the result is always the same.
+// "--quick" is for a small cloud server, see below.
 const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
@@ -19,7 +20,16 @@ function lookup(map, key, what) {
 async function seed() {
   const users = load('users');
   console.log(`Hashing ${users.length} passwords...`);
-  const hashes = await Promise.all(users.map((u) => bcrypt.hash(u.password, 10)));
+  // Every user gets an own salt. A small cloud server would need minutes for 200
+  // hashes on every start, so "--quick" hashes each of the demo passwords once.
+  const quick = process.argv.includes('--quick');
+  const known = new Map();
+  const hash = (password) => {
+    if (!quick) return bcrypt.hash(password, 10);
+    if (!known.has(password)) known.set(password, bcrypt.hash(password, 10));
+    return known.get(password);
+  };
+  const hashes = await Promise.all(users.map((u) => hash(u.password)));
   const slots = new Map(load('registration_slots').map((s) => [s.rollNumber, s]));
   const titles = new Map(load('course_catalog').map((c) => [c.courseCode, c.title]));
   const now = iso(Date.now());

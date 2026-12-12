@@ -29,4 +29,5 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=25s \
 
 # Seed only when there is no database yet: on a host with a persistent disk this
 # keeps the data across restarts, on an ephemeral host every boot starts fresh.
-CMD ["sh", "-c", "if [ ! -f \"$DB_FILE\" ]; then node --disable-warning=ExperimentalWarning scripts/seed.js; fi; exec node --disable-warning=ExperimentalWarning src/server.js"]
+# --quick: a free host has very little CPU, and 200 password hashes would take minutes.
+CMD ["sh", "-c", "if [ ! -f \"$DB_FILE\" ]; then node --disable-warning=ExperimentalWarning scripts/seed.js --quick; fi; exec node --disable-warning=ExperimentalWarning src/server.js"]

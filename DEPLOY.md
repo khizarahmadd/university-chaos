@@ -22,6 +22,8 @@ https://your-app.example.com      ->  Express
 | Env `JWT_SECRET` | long random string | without it a new secret is generated each boot and every session is logged out |
 | Env `PORT` | set by the host | the server reads it |
 | Env `DB_FILE` | `storage/university_chaos.db` | relative to `backend/` |
+| Env `TRUST_PROXY` | `1` (default) | number of proxies in front, so the rate limits see each visitor's own IP |
+| Env `TIMEZONE` | `Asia/Karachi` (default) | cloud servers run on UTC; "registrations today" needs the local day |
 
 **The single most important deployment decision:** SQLite is a file. On a host with an
 **ephemeral** filesystem (Render free, Koyeb free, Vercel, Netlify Functions) the database is
@@ -45,7 +47,11 @@ Fly, a VPS) and mount it at `/app/backend/storage`.
   Open the URL yourself a minute before judges look at it.
 - No persistent disk, so a deploy resets the demo data (it reseeds automatically).
 
-Every other Render plan can attach a disk at `/app/backend/storage` to fix both the data loss.
+Every other Render plan can attach a disk at `/app/backend/storage` to fix the data loss.
+
+The open quiz (CSC361) is available for 4 hours after the database was created. On the free plan
+a restart (**Manual Deploy → Restart service**) creates it again, so do that shortly before judging.
+With a persistent volume, delete the database file or run `npm run seed` in the container instead.
 
 ## Option B — Railway, with a persistent volume (recommended if you can spare the trial credit)
 
@@ -130,7 +136,7 @@ curl -s -o /dev/null -w "%{http_code}\n" $BASE/admin/courses  # 200, still the a
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Site loads, every API call fails 429 | rate limit sees the proxy IP | `trust proxy` must be on (already set in `app.js`) |
+| Site loads, every API call fails 429 | all visitors share the proxy's IP, because the host has more than one proxy | set `TRUST_PROXY=2` (or 3) in the host's environment variables |
 | `Cannot find module 'node:sqlite'` | Node < 22.13 | use the Dockerfile, or set Node 24 on the host |
 | `bcrypt` install/build error | Alpine base image, musl | stay on `node:24-bookworm-slim` (glibc) |
 | Everyone is logged out after a restart | `JWT_SECRET` unset | set it in the host's environment variables |

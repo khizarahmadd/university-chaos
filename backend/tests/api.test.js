@@ -307,6 +307,11 @@ test('M4 online exam: start, refresh, autosave, submit, grade', async () => {
   expectFail(await call('POST', `/exams/${examOf('CSC241', 'quiz')}/start`, { as: NOOR }), 409, /closed/);
   expectFail(await call('POST', `/exams/${quiz}/start`, { as: USMAN }), 403, /not registered/);
   expectFail(await call('POST', `/exams/${examOf('CSC361', 'final')}/start`, { as: AYESHA }), 404, /not found/);
+  // Registered in the course, but the fee is not paid.
+  const setFee = (status) => db.run('UPDATE challans SET status = ? WHERE studentId = (SELECT _id FROM users WHERE rollNumber = ?)', status, BILAL);
+  setFee('generated');
+  expectFail(await call('POST', `/exams/${quiz}/start`, { as: BILAL }), 403, /unpaid/);
+  setFee('paid');
   expectFail(await call('PATCH', `/exams/${quiz}/answers`, { as: AYESHA, body: { answers: [] } }), 404, /not started/);
   const list = (await call('GET', '/exams/my', { as: AYESHA })).data.exams;
   assert.equal(list.find((e) => e._id === quiz).canStart, true);
