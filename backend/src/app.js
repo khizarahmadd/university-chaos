@@ -1,17 +1,22 @@
-const express = require('express');
-const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const compression = require('compression');
+const { ROOT, TRUST_PROXY } = require('./config/env');
 const { apiLimiter } = require('./middleware/rateLimits');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 require('./models'); // creates the tables
 
 const app = express();
 app.disable('x-powered-by');
-// In production one reverse proxy (Render, Railway, Fly, nginx) sits in front, so
-// the real client IP is in X-Forwarded-For. Without this, every visitor shares the
-// proxy's IP and the rate limits would apply to all of them together.
-app.set('trust proxy', 1);
+// On a host the visitor's address arrives in a header set by its proxies. The
+// rate limits need that address, otherwise all visitors would share one limit.
+app.set('trust proxy', TRUST_PROXY);
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin' });
+  next();
+});
 app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:3000'] })); // frontend dev servers
 app.use('/api', apiLimiter);
 app.use(express.json({ limit: '200kb' }));
@@ -31,20 +36,16 @@ app.use('/api/results', require('./routes/results'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/admin', require('./routes/admin'));
 
-// In production the built frontend is served from this same server, so the
-// browser's relative /api calls work with no CORS and no second domain.
-// In development frontend/dist does not exist and Vite proxies /api instead.
-const DIST = path.join(__dirname, '..', '..', 'frontend', 'dist');
-if (fs.existsSync(path.join(DIST, 'index.html'))) {
-  // Hashed asset names never change content, so they can be cached for a long time.
-  app.use('/assets', express.static(path.join(DIST, 'assets'), { immutable: true, maxAge: '1y' }));
-  app.use(express.static(DIST, { index: false, maxAge: '1h' }));
-  // Anything else that is not an API call is a client-side route (React Router):
-  // return index.html so /admin/courses and a refresh inside the app both work.
-  app.use((req, res, next) => {
-    if (req.method !== 'GET' || req.path.startsWith('/api')) return next();
-    res.sendFile(path.join(DIST, 'index.html'));
-  });
+// After "npm run build" this server also delivers the website, so one address
+// is enough for a deployment. During development Vite does this instead.
+const WEBSITE = path.join(ROOT, '..', 'frontend', 'dist');
+if (fs.existsSync(WEBSITE)) {
+  app.use(compression()); // the API answers are too small to need it
+  // The names in /assets change with their content, so browsers may keep them.
+  app.use('/assets', express.static(path.join(WEBSITE, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(WEBSITE));
+  // Any other address, such as /fee, is a page of the React app.
+  app.get(/^\/(?!api\/|assets\/)/, (req, res) => res.sendFile(path.join(WEBSITE, 'index.html')));
 }
 
 app.use(notFound);

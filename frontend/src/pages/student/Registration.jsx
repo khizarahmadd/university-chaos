@@ -50,7 +50,7 @@ export default function Registration() {
 
   return (
     <>
-      <PageHeader title="Course registration">Choose your courses for this semester. Seats update by themselves.</PageHeader>
+      <PageHeader art="seats" title="Course registration">Choose your courses for this semester. Seats update by themselves.</PageHeader>
       <Load state={list} lines={7}>
         {({ courses, window: period, slot }) => {
           const isOpen = !!period?.isOpen;

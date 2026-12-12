@@ -162,7 +162,7 @@ export default function ManageExams() {
 
   return (
     <>
-      <PageHeader title="Exams and date sheet" actions={courses.data && (online
+      <PageHeader art="calendar" title="Exams and date sheet" actions={courses.data && (online
         ? <Button onClick={() => setCreating(true)}>Create online exam</Button>
         : <Button onClick={() => setEditing({})}>Add to date sheet</Button>)}
       >

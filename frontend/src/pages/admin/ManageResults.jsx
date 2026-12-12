@@ -57,7 +57,7 @@ export default function ManageResults() {
 
   return (
     <>
-      <PageHeader title="Results">Check the marks of an exam{isAdmin ? ', then publish them to the students' : '. The admin publishes them'}.</PageHeader>
+      <PageHeader art="cap" title="Results">Check the marks of an exam{isAdmin ? ', then publish them to the students' : '. The admin publishes them'}.</PageHeader>
       <Load state={exams}>
         {({ exams: list }) => (
           <div className="toolbar">

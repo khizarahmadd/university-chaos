@@ -1,7 +1,7 @@
-const bcrypt = require('bcrypt');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
 const AppError = require('../utils/AppError');
+const checkPassword = require('../utils/checkPassword');
 const generateToken = require('../utils/generateToken');
 const respond = require('../utils/respond');
 const { text } = require('../middleware/validate');
@@ -14,7 +14,7 @@ async function login(req, res) {
 
   const found = User.findForLogin(loginName);
   // Same message for both cases, so nobody can find out which accounts exist.
-  if (!found || !(await bcrypt.compare(password, found.passwordHash))) {
+  if (!found || !(await checkPassword(password, found.passwordHash))) {
     throw new AppError(401, 'Wrong roll number/email or password');
   }
   respond(res, { token: generateToken(found._id), user: User.findById(found._id) }, 'Login successful');

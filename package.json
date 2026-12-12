@@ -1,0 +1,12 @@
+{
+  "name": "university-chaos",
+  "private": true,
+  "description": "Builds and starts the whole project as one server, for a deployment",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend",
+    "start": "npm start --prefix backend"
+  }
+}

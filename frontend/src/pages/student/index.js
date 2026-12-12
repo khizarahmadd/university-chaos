@@ -1,0 +1,9 @@
+export { default as Dashboard } from './Dashboard';
+export { default as Fee } from './Fee';
+export { default as Registration } from './Registration';
+export { default as MyCourses } from './MyCourses';
+export { default as DateSheet } from './DateSheet';
+export { default as Exams } from './Exams';
+export { default as TakeExam } from './TakeExam';
+export { default as Results } from './Results';
+export { default as Notifications } from './Notifications';

@@ -22,7 +22,7 @@ export function NotFound() {
     <main className="message-page">
       <h1>This page does not exist</h1>
       <p>The address may have a typing mistake, or the page was moved.</p>
-      <Link className="button" data-variant="primary" to="/">Go to the portal</Link>
+      <Link className="button" data-variant="primary" to="/">Go to the start page</Link>
     </main>
   );
 }

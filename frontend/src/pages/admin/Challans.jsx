@@ -31,7 +31,7 @@ export default function Challans() {
 
   return (
     <>
-      <PageHeader title="Challans" actions={<Button onClick={() => setIssuing(true)}>Issue challan</Button>}>One active challan per student and term.</PageHeader>
+      <PageHeader art="fee" title="Challans" actions={<Button onClick={() => setIssuing(true)}>Issue challan</Button>}>One active challan per student and term.</PageHeader>
       <div className="tabs" role="group" aria-label="Filter by status">
         {FILTERS.map(([value, label]) => <button key={value} type="button" aria-pressed={status === value} onClick={() => go({ status: value, page: '' })}>{label}</button>)}
       </div>

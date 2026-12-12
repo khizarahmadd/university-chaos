@@ -24,7 +24,7 @@ export default function Fee() {
   if (state.error?.status === 404) {
     return (
       <>
-        <PageHeader title="Fee and challan" />
+        <PageHeader art="fee" title="Fee and challan" />
         <Empty title="No challan yet">The fee office has not issued a challan for you. Contact them to get one.</Empty>
       </>
     );
@@ -32,7 +32,7 @@ export default function Fee() {
 
   return (
     <>
-      <PageHeader
+      <PageHeader art="fee"
         title="Fee and challan"
         actions={state.data?.challan.status === 'paid' && <Button variant="secondary" onClick={() => window.print()}>Print or save as PDF</Button>}
       >

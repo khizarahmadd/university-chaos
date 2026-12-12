@@ -16,10 +16,18 @@ function lookup(map, key, what) {
   return map.get(key);
 }
 
-async function seed() {
+async function seed({ quick = false } = {}) {
   const users = load('users');
   console.log(`Hashing ${users.length} passwords...`);
-  const hashes = await Promise.all(users.map((u) => bcrypt.hash(u.password, 10)));
+  // Every user gets an own salt. A small cloud server would need minutes for 200
+  // hashes, so its automatic seed hashes each of the demo passwords only once.
+  const known = new Map();
+  const hash = (password) => {
+    if (!quick) return bcrypt.hash(password, 10);
+    if (!known.has(password)) known.set(password, bcrypt.hash(password, 10));
+    return known.get(password);
+  };
+  const hashes = await Promise.all(users.map((u) => hash(u.password)));
   const slots = new Map(load('registration_slots').map((s) => [s.rollNumber, s]));
   const titles = new Map(load('course_catalog').map((c) => [c.courseCode, c.title]));
   const now = iso(Date.now());
@@ -114,7 +122,11 @@ async function seed() {
   ].map(([rollNumber, password, role, note]) => ({ rollNumber, password, role, note })));
 }
 
-seed().catch((err) => {
-  console.error('Seed failed, the old data was kept:', err.message);
-  process.exit(1);
-});
+module.exports = seed;
+
+if (require.main === module) {
+  seed().catch((err) => {
+    console.error('Seed failed, the old data was kept:', err.message);
+    process.exit(1);
+  });
+}

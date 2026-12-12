@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
-import { homeFor, useAuth } from '../auth';
+import { useAuth } from '../auth';
 import { useTitle } from '../hooks';
 import { dateTime, rupees } from '../format';
-import { Button, Field, Notice, Skeleton } from '../components/ui';
+import { Button, Field, Notice, PageHeader, Skeleton } from '../components/ui';
+import Layout from '../components/Layout';
+import Scene, { Logo } from '../components/Scene';
 import { Slip, Stamp } from '../components/Slip';
 
 const ANSWERS = {
@@ -17,7 +19,7 @@ const ANSWERS = {
 
 export default function Verify() {
   useTitle('Verify a challan');
-  const { user } = useAuth();
+  const { user, status } = useAuth();
   const [params, setParams] = useSearchParams();
   const number = params.get('number') || '';
   const code = params.get('code') || '';
@@ -52,45 +54,45 @@ export default function Verify() {
 
   const answer = state.data && ANSWERS[state.data.result];
   const d = state.data;
-  return (
-    <main className="verify">
-      <div className="verify-top">
-        <span className="brand"><img src="/icon.svg" width="30" height="30" alt="" />University Chaos</span>
-        <Link to={user ? homeFor(user) : '/login'}>{user ? 'Back to my portal' : 'Log in'}</Link>
+  const intro = 'Type the number and the code printed on the challan.';
+  const Body = user ? 'div' : 'main';
+  const body = (
+    <Body className="verify-body">
+      <div className="entry frame">
+        {!user && <><Logo /><h1>Verify a fee</h1><p>{intro}</p></>}
+        <form onSubmit={submit} key={`${number}|${code}`} noValidate>
+          <Field label="Challan number" name="number" defaultValue={number} spellCheck={false} autoCapitalize="characters" placeholder="CH-2027S-00001…" error={missing && 'Enter the challan number'} />
+          <Field label="Verification code" name="code" defaultValue={code} spellCheck={false} autoCapitalize="characters" maxLength={20} placeholder="8 characters…" hint="An unpaid challan has no code. Leave it empty." />
+          <Button type="submit" busy={state.loading}>Check challan</Button>
+        </form>
       </div>
-      <div className="verify-body">
-        <div>
-          <h1>Is this challan real?</h1>
-          <p>Type the number and the code printed on the challan. Anyone can check, no account needed.</p>
-          <form onSubmit={submit} key={`${number}|${code}`} noValidate>
-            <Field label="Challan number" name="number" defaultValue={number} spellCheck={false} autoCapitalize="characters" placeholder="CH-2027S-00001…" error={missing && 'Enter the challan number'} />
-            <Field label="Verification code" name="code" defaultValue={code} spellCheck={false} autoCapitalize="characters" maxLength={20} placeholder="8 characters…" hint="An unpaid challan has no code. Leave it empty." />
-            <Button type="submit" busy={state.loading}>Check challan</Button>
-          </form>
-        </div>
-        <div className="verify-answer" aria-live="polite">
-          {state.loading && <Skeleton lines={5} />}
-          {state.error && <Notice tone="danger" title="The check did not work" action={<Button variant="secondary" onClick={check}>Try again</Button>}>{state.error}</Notice>}
-          {answer && (
-            <>
-              <h2>{answer.title}</h2>
-              {answer.help && <p>{answer.help}</p>}
-              <Slip
-                key={`${number}|${code}`}
-                status={answer.status} title="Fee challan" number={d.challanNumber}
-                stamp={<Stamp tone={answer.tone} animate delay={0.15}>{answer.stamp}</Stamp>}
-                rows={d.genuine ? [
-                  ['Student', d.studentName], ['Roll number', d.rollNumber], ['Term', `${d.term}, semester ${d.semester}`],
-                  ['Amount', <strong className="amount">{rupees(d.amount)}</strong>], ['Paid on', dateTime(d.paidAt)],
-                ] : [['Student', 'Hidden'], ['Amount', 'Hidden'], ['Payment', answer.status === 'generated' ? 'Not received' : 'Not confirmed']]}
-              />
-            </>
-          )}
-          {!state.loading && !state.error && !answer && (
-            <Slip status="blank" title="Fee challan" number="CH-" rows={[['Student', ' '], ['Term', ' '], ['Amount', ' '], ['Paid on', ' ']]} label="The result will appear here" />
-          )}
-        </div>
+      <div className="verify-answer" aria-live="polite">
+        {state.loading && <Skeleton lines={5} />}
+        {state.error && <Notice tone="danger" title="The check did not work" action={<Button variant="secondary" onClick={check}>Try again</Button>}>{state.error}</Notice>}
+        {answer && (
+          <>
+            <h2>{answer.title}</h2>
+            {answer.help && <p>{answer.help}</p>}
+            <Slip
+              key={`${number}|${code}`}
+              status={answer.status} title="Fee challan" number={d.challanNumber}
+              stamp={<Stamp tone={answer.tone} animate delay={0.15}>{answer.stamp}</Stamp>}
+              rows={d.genuine ? [
+                ['Student', d.studentName], ['Roll number', d.rollNumber], ['Term', `${d.term}, semester ${d.semester}`],
+                ['Amount', <strong className="amount">{rupees(d.amount)}</strong>], ['Paid on', dateTime(d.paidAt)],
+              ] : [['Student', 'Hidden'], ['Amount', 'Hidden'], ['Payment', answer.status === 'generated' ? 'Not received' : 'Not confirmed']]}
+            />
+          </>
+        )}
+        {!state.loading && !state.error && !answer && (
+          <Slip status="blank" title="Fee challan" number="CH-" rows={[['Student', ' '], ['Term', ' '], ['Amount', ' '], ['Paid on', ' ']]} label="The result will appear here" />
+        )}
       </div>
-    </main>
+    </Body>
   );
+
+  if (status === 'loading') return <main className="message-page"><Skeleton /></main>;
+  // Inside the portal the side menu stays, so the way back is always visible.
+  if (user) return <Layout><PageHeader title="Verify a challan" art="verify">{intro}</PageHeader>{body}</Layout>;
+  return <Scene>{body}</Scene>;
 }

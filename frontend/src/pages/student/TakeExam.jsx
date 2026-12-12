@@ -110,7 +110,7 @@ function Paper({ attempt, onDone }) {
   const minutes = Math.ceil(ms / 60000);
   return (
     <>
-      <PageHeader title={exam.title}><span translate="no">{exam.courseCode}</span>, {plural(exam.totalMarks, 'mark')}</PageHeader>
+      <PageHeader art="clock" title={exam.title}><span translate="no">{exam.courseCode}</span>, {plural(exam.totalMarks, 'mark')}</PageHeader>
       <div className="exam-bar" data-low={ms < 60000 || undefined}>
         <span className="timer" role="timer" aria-label="Time left">{asClock(ms)}</span>
         <span className="sr-only" aria-live="assertive">{minutes === 5 ? '5 minutes left' : minutes === 1 ? '1 minute left' : ''}</span>
@@ -184,7 +184,7 @@ export default function TakeExam() {
         if (!exam) return <Empty title="You cannot open this exam">You are not registered in its course. <Link to="/exams">See your exams</Link></Empty>;
         return (
           <>
-            <PageHeader title={exam.title}><span translate="no">{exam.courseCode}</span>, {exam.courseTitle}</PageHeader>
+            <PageHeader art="clock" title={exam.title}><span translate="no">{exam.courseCode}</span>, {exam.courseTitle}</PageHeader>
             <div className="stack">
               {error && <Notice tone="danger" title="The exam did not start">{error}</Notice>}
               {exam.canStart ? (

@@ -61,7 +61,7 @@ export default function Courses() {
 
   return (
     <>
-      <PageHeader title="Courses" actions={<Button onClick={() => setEditing({})}>Add course</Button>}>Add courses, edit them and change the number of seats.</PageHeader>
+      <PageHeader art="books" title="Courses" actions={<Button onClick={() => setEditing({})}>Add course</Button>}>Add courses, edit them and change the number of seats.</PageHeader>
       <div className="toolbar">
         <Field label="Find a course" type="search" name="search" value={search} placeholder="Code or title…" onChange={(e) => filter('search', e.target.value)} />
         <Field as="select" label="Semester" name="semester" value={semester} onChange={(e) => filter('semester', e.target.value)}>

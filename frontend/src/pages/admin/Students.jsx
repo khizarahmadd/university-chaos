@@ -27,7 +27,7 @@ export default function Students() {
 
   return (
     <>
-      <PageHeader title="Students">Search by name or roll number.</PageHeader>
+      <PageHeader art="people" title="Students">Search by name or roll number.</PageHeader>
       <div className="toolbar"><Field label="Find a student" type="search" name="search" value={text} placeholder="Ayesha or FA24-BCS…" spellCheck={false} onChange={(e) => setText(e.target.value)} /></div>
       <Load state={state} lines={10}>
         {({ students, pagination }) => (students.length ? (
