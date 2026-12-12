@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../auth';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { homeFor, useAuth } from '../auth';
 import { useApi } from '../hooks';
+import Art from './Art';
+import { Logo } from './Scene';
 
 const LINKS = {
   student: [
-    ['/dashboard', 'Dashboard'], ['/fee', 'Fee and challan'], ['/registration', 'Course registration'], ['/my-courses', 'My courses'],
-    ['/date-sheet', 'My date sheet'], ['/exams', 'Take exam'], ['/results', 'My results'], ['/notifications', 'Notifications'],
+    ['/dashboard', 'My portal', 'columns'], ['/fee', 'Fee and challan', 'fee'], ['/registration', 'Course registration', 'seats'], ['/my-courses', 'My courses', 'books'],
+    ['/date-sheet', 'My date sheet', 'calendar'], ['/exams', 'Take exam', 'clock'], ['/results', 'My results', 'cap'], ['/notifications', 'Notifications', 'bell'],
   ],
   admin: [
-    ['/admin', 'Dashboard'], ['/admin/courses', 'Courses'], ['/admin/challans', 'Challans'], ['/admin/registration', 'Registration and reports'],
-    ['/admin/exams', 'Exams and date sheet'], ['/admin/results', 'Results'], ['/admin/students', 'Students'],
+    ['/admin', 'Admin portal', 'columns'], ['/admin/courses', 'Courses', 'books'], ['/admin/challans', 'Challans', 'fee'], ['/admin/registration', 'Registration and reports', 'door'],
+    ['/admin/exams', 'Exams and date sheet', 'calendar'], ['/admin/results', 'Results', 'cap'], ['/admin/students', 'Students', 'people'],
   ],
-  teacher: [['/admin/exams', 'Exams and date sheet'], ['/admin/results', 'Results']],
+  teacher: [['/admin/exams', 'Exams and date sheet', 'calendar'], ['/admin/results', 'Results', 'cap']],
 };
 
 function UnreadCount() {
@@ -25,7 +27,7 @@ function UnreadCount() {
   return data?.unread ? <span className="count">{data.unread}<span className="sr-only"> unread</span></span> : null;
 }
 
-export default function Layout() {
+export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -34,25 +36,31 @@ export default function Layout() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
+  // The portal home shows the sections as boxes, so it needs no side menu.
+  // Opening a section swings the menu in like a gate (see theme.css).
+  if (user.role !== 'teacher' && pathname === homeFor(user)) {
+    return <main id="main" className="home" tabIndex={-1}><Outlet /></main>;
+  }
+
   return (
     <div className="shell">
       <a className="skip" href="#main">Skip to content</a>
-      <aside className="sidebar no-print" data-open={open || undefined}>
+      <aside className="sidebar marble no-print" data-open={open || undefined}>
         <div className="sidebar-top">
-          <span className="brand"><img src="/icon.svg" width="30" height="30" alt="" />University Chaos</span>
+          <Link className="brand" to={homeFor(user)} aria-label="Portal home"><Logo light /></Link>
           <button type="button" className="menu-button" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)}>
             {open ? 'Close' : 'Menu'}
           </button>
         </div>
         <div className="sidebar-body" id="main-nav">
           <nav aria-label="Main">
-            {LINKS[user.role].map(([to, label]) => (
-              <NavLink key={to} to={to} end={to === '/admin'}>
-                {label}
+            {[...LINKS[user.role], ['/verify', 'Verify a challan', 'verify']].map(([to, label, art], i) => (
+              <NavLink key={to} to={to} end={to === '/admin'} style={{ '--i': i }}>
+                <Art name={art} />
+                <span>{label}</span>
                 {to === '/notifications' && <UnreadCount />}
               </NavLink>
             ))}
-            <NavLink to="/verify">Verify a challan</NavLink>
           </nav>
           <div className="account">
             <strong>{user.name}</strong>
@@ -61,8 +69,8 @@ export default function Layout() {
           </div>
         </div>
       </aside>
-      <main id="main" tabIndex={-1}>
-        <Outlet />
+      <main id="main" className="page" key={pathname} tabIndex={-1}>
+        {children || <Outlet />}
       </main>
     </div>
   );

@@ -50,7 +50,7 @@ export default function RegistrationReports() {
 
   return (
     <>
-      <PageHeader title="Registration and reports">Open or close registration, and see who is in each course.</PageHeader>
+      <PageHeader art="door" title="Registration and reports">Open or close registration, and see who is in each course.</PageHeader>
       <Windows />
       <section className="section">
         <h2>Students per course</h2>

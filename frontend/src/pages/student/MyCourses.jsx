@@ -31,7 +31,7 @@ export default function MyCourses() {
 
   return (
     <>
-      <PageHeader title="My courses" actions={state.data?.registered.length > 0 && <Button variant="secondary" onClick={() => window.print()}>Print registration slip</Button>}>
+      <PageHeader art="books" title="My courses" actions={state.data?.registered.length > 0 && <Button variant="secondary" onClick={() => window.print()}>Print registration slip</Button>}>
         {user.name}, <span translate="no">{user.rollNumber}</span>, semester {user.semester}
       </PageHeader>
       <Load state={state}>

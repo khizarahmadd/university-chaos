@@ -8,7 +8,7 @@ export const homeFor = (user) => ({ student: '/dashboard', admin: '/admin', teac
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState(token.get() ? 'loading' : 'ready'); // loading | ready | offline
+  const [status, setStatus] = useState(token.get() ? 'loading' : 'ready'); // loading | ready | offline | left
 
   // After a page refresh the user is loaded again from the saved token.
   const restore = useCallback(async () => {
@@ -29,10 +29,14 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('session-ended', end);
   }, []);
 
-  const login = useCallback(async (rollNumber, password) => {
+  const login = useCallback(async (rollNumber, password, door) => {
     const { data } = await post('/auth/login', { rollNumber, password });
+    // Students and staff have separate log in pages.
+    if (data.user.role === 'student' && door !== 'student') throw new Error('This is a student account. Use the student log in below.');
+    if (data.user.role !== 'student' && door === 'student') throw new Error('This account is not a student account. Use the admin log in below.');
     token.set(data.token);
     setUser(data.user);
+    setStatus('ready');
     return data.user;
   }, []);
 
@@ -40,6 +44,7 @@ export function AuthProvider({ children }) {
     post('/auth/logout').catch(() => {});
     token.clear();
     setUser(null);
+    setStatus('left');
   }, []);
 
   const value = useMemo(() => ({ user, status, restore, login, logout }), [user, status, restore, login, logout]);

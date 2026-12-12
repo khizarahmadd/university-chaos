@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
+import campus from '../assets/campus.webp';
+import gate from '../assets/gate.webp';
+import Art from './Art';
 
 export function Button({ busy = false, disabled = false, variant = 'primary', className = '', children, type = 'button', ...props }) {
   return (
@@ -21,10 +24,20 @@ export function Field({ label, hint, error, as: Tag = 'input', children, classNa
   );
 }
 
-export function PageHeader({ title, children, actions }) {
+// The banner of a page. Every section has its own drawing and shows its own
+// part of the campus pictures.
+const VIEWS = {
+  fee: [campus, '50% 30%'], seats: [gate, '50% 74%'], books: [campus, '10% 58%'], calendar: [campus, '90% 58%'], clock: [campus, '50% 12%'],
+  cap: [gate, '50% 24%'], bell: [campus, '25% 88%'], door: [gate, '50% 48%'], people: [campus, '75% 88%'], verify: [gate, '12% 60%'],
+};
+
+export function PageHeader({ title, children, actions, art }) {
+  const [picture, position] = VIEWS[art];
   return (
-    <header className="page-header">
-      <div>
+    <header className="page-header marble">
+      <img className="banner-photo" src={picture} width="1344" height="756" alt="" style={{ objectPosition: position }} />
+      <Art name={art} />
+      <div className="banner-text">
         <h1>{title}</h1>
         {children && <p>{children}</p>}
       </div>

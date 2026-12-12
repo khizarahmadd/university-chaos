@@ -9,7 +9,7 @@ export default function DateSheet() {
   const state = useApi('/exams/datesheet/my');
   return (
     <>
-      <PageHeader title="My date sheet" actions={state.data?.exams.length > 0 && <Button variant="secondary" onClick={() => window.print()}>Print date sheet</Button>}>
+      <PageHeader art="calendar" title="My date sheet" actions={state.data?.exams.length > 0 && <Button variant="secondary" onClick={() => window.print()}>Print date sheet</Button>}>
         {user.name}, <span translate="no">{user.rollNumber}</span>
       </PageHeader>
       <Load state={state}>

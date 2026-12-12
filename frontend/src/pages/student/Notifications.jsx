@@ -16,7 +16,7 @@ export default function Notifications() {
   }, [state.data]);
   return (
     <>
-      <PageHeader title="Notifications">Waitlist seats and changes to your date sheet.</PageHeader>
+      <PageHeader art="bell" title="Notifications">Waitlist seats and changes to your date sheet.</PageHeader>
       <Load state={state}>
         {({ notifications }) => (notifications.length ? (
           <ul className="notes">

@@ -66,5 +66,5 @@ export function useAction(fn, { inline = false } = {}) {
 }
 
 export function useTitle(title) {
-  useEffect(() => { document.title = `${title} | University Chaos`; }, [title]);
+  useEffect(() => { document.title = `${title} | University of Infinite Loops`; }, [title]);
 }

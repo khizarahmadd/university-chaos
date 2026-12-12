@@ -16,7 +16,7 @@ export default function Results() {
   const state = useApi('/results/my');
   return (
     <>
-      <PageHeader title="My results">Published results, newest semester first.</PageHeader>
+      <PageHeader art="cap" title="My results">Published results, newest semester first.</PageHeader>
       <Load state={state} lines={8}>
         {({ semesters, cgpa, gradingScale }) => (
           <>

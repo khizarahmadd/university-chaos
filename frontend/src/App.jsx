@@ -4,25 +4,23 @@ import { ToastProvider } from './components/Toast';
 import { InkFilter } from './components/Slip';
 import { Skeleton } from './components/ui';
 import Layout from './components/Layout';
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Verify from './pages/Verify';
 import { AccessDenied, ErrorBoundary, NotFound, Offline } from './pages/Messages';
-import Dashboard from './pages/student/Dashboard';
-import Fee from './pages/student/Fee';
-import Registration from './pages/student/Registration';
-import MyCourses from './pages/student/MyCourses';
-import DateSheet from './pages/student/DateSheet';
-import Exams from './pages/student/Exams';
-import TakeExam from './pages/student/TakeExam';
-import Results from './pages/student/Results';
-import Notifications from './pages/student/Notifications';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import Courses from './pages/admin/Courses';
-import Challans from './pages/admin/Challans';
-import RegistrationReports from './pages/admin/RegistrationReports';
-import ManageExams from './pages/admin/ManageExams';
-import ManageResults from './pages/admin/ManageResults';
-import Students from './pages/admin/Students';
+import PortalPage from './pages/PortalPage';
+
+const Loading = () => <main className="message-page"><Skeleton /></main>;
+
+// A logged-in user has no use for the front page: "/" leads to their portal.
+function FrontPage() {
+  const { user, status } = useAuth();
+  if (user) return <Navigate to={homeFor(user)} replace />;
+  return status === 'loading' ? <Loading /> : <Landing />;
+}
+
+const student = (name) => <PortalPage kind="student" name={name} />;
+const admin = (name) => <PortalPage kind="admin" name={name} />;
 
 // Pages that need a login.
 function Protected() {
@@ -30,15 +28,17 @@ function Protected() {
   const location = useLocation();
   if (status === 'offline') return <Offline onRetry={restore} />;
   if (user) return <Outlet />;
-  if (status === 'loading') return <main className="message-page"><Skeleton /></main>;
-  return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (status === 'loading') return <Loading />;
+  const door = location.pathname.startsWith('/admin') ? 'admin' : 'student';
+  // After an expired session the user returns to the same page. After "Log out"
+  // the next person starts at their own portal home.
+  const from = status === 'left' ? undefined : location.pathname + location.search;
+  return <Navigate to={`/login/${door}`} replace state={{ from }} />;
 }
 
 // Pages of one role. Typing the address of another role's page shows "access
 // denied". The API checks the role again, so this is not the only protection.
 const Only = ({ roles }) => (roles.includes(useAuth().user.role) ? <Outlet /> : <AccessDenied />);
-
-const Home = () => <Navigate to={homeFor(useAuth().user)} replace />;
 
 export default function App() {
   return (
@@ -48,32 +48,33 @@ export default function App() {
           <AuthProvider>
             <InkFilter />
             <Routes>
-              <Route path="/login" element={<Login />} />
+              <Route path="/" element={<FrontPage />} />
+              <Route path="/login" element={<Navigate to="/login/student" replace />} />
+              <Route path="/login/:kind" element={<Login />} />
               <Route path="/verify" element={<Verify />} />
               <Route element={<Protected />}>
-                <Route path="/" element={<Home />} />
                 <Route element={<Layout />}>
                   <Route element={<Only roles={['student']} />}>
-                    <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/fee" element={<Fee />} />
-                    <Route path="/registration" element={<Registration />} />
-                    <Route path="/my-courses" element={<MyCourses />} />
-                    <Route path="/date-sheet" element={<DateSheet />} />
-                    <Route path="/exams" element={<Exams />} />
-                    <Route path="/exams/:id" element={<TakeExam />} />
-                    <Route path="/results" element={<Results />} />
-                    <Route path="/notifications" element={<Notifications />} />
+                    <Route path="/dashboard" element={student('Dashboard')} />
+                    <Route path="/fee" element={student('Fee')} />
+                    <Route path="/registration" element={student('Registration')} />
+                    <Route path="/my-courses" element={student('MyCourses')} />
+                    <Route path="/date-sheet" element={student('DateSheet')} />
+                    <Route path="/exams" element={student('Exams')} />
+                    <Route path="/exams/:id" element={student('TakeExam')} />
+                    <Route path="/results" element={student('Results')} />
+                    <Route path="/notifications" element={student('Notifications')} />
                   </Route>
                   <Route element={<Only roles={['admin', 'teacher']} />}>
-                    <Route path="/admin/exams" element={<ManageExams />} />
-                    <Route path="/admin/results" element={<ManageResults />} />
+                    <Route path="/admin/exams" element={admin('ManageExams')} />
+                    <Route path="/admin/results" element={admin('ManageResults')} />
                   </Route>
                   <Route element={<Only roles={['admin']} />}>
-                    <Route path="/admin" element={<AdminDashboard />} />
-                    <Route path="/admin/courses" element={<Courses />} />
-                    <Route path="/admin/challans" element={<Challans />} />
-                    <Route path="/admin/registration" element={<RegistrationReports />} />
-                    <Route path="/admin/students" element={<Students />} />
+                    <Route path="/admin" element={admin('AdminDashboard')} />
+                    <Route path="/admin/courses" element={admin('Courses')} />
+                    <Route path="/admin/challans" element={admin('Challans')} />
+                    <Route path="/admin/registration" element={admin('RegistrationReports')} />
+                    <Route path="/admin/students" element={admin('Students')} />
                   </Route>
                 </Route>
               </Route>

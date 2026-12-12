@@ -24,7 +24,7 @@ export default function Exams() {
   const state = useApi('/exams/my', { poll: 30000 });
   return (
     <>
-      <PageHeader title="Take exam">Online exams for the courses you are registered in. You can take each exam once.</PageHeader>
+      <PageHeader art="clock" title="Take exam">Online exams for the courses you are registered in. You can take each exam once.</PageHeader>
       <Load state={state}>
         {({ exams, feeBlocked, reason }) => (
           <div className="stack">
