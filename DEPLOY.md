@@ -102,14 +102,14 @@ If the judges watch you demo on your own machine, cloud hosting adds risk for no
 locally and let a tunnel give you a public link if you need one:
 
 ```bash
-# terminal 1
-cd backend && npm start
-# terminal 2 (after npm run build in frontend/)
-cd backend && npx serve ../frontend/dist -l 3000
-# or expose the dev server on the LAN / a tunnel
-cd frontend && npm run dev -- --host
-npx cloudflared tunnel --url http://localhost:5173   # or: npx localtunnel --port 5173
+# in the main folder; stop other running copies of the project first
+npm run build
+npm start                                            # http://localhost:5000 (PORT in backend/.env)
+# optional, in a second terminal: a public link
+npx cloudflared tunnel --url http://localhost:5000   # or: npx localtunnel --port 5000
 ```
+
+With an empty database run `npm run seed` in `backend/` once, or set `SEED_IF_EMPTY=true`.
 
 The tunnel URL dies when the laptop sleeps or the terminal closes. For a judged event, a real
 host is safer; for a live walkthrough on your own machine, this is fine.
