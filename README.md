@@ -1,190 +1,154 @@
-# University Chaos — Smart Registration & Fee Portal
+# University Chaos: Smart Registration & Fee Portal
 
-**CITE 2026 · Web Development Competition · COMSATS University Islamabad, Abbottabad Campus**
-
-A full-stack portal that lets ~8,000 students pay fees, register for courses, sit online
-exams and check results — while administrators manage courses, challans, exams and results.
-
-The hard parts, and the reason this exists: **no overbooking under 50 simultaneous
-registrations**, **no duplicate or fake fee challans**, and **fair seat allocation** instead of
-"fastest internet wins".
-
----
+CITE 2026 Web Competition, COMSATS Abbottabad. Students pay their fee, register for courses without overbooking, see their date sheet, take online exams and see their results. Admins and teachers manage all of it, and anyone can verify a fee challan.
 
 ## Team
 
-| Name | GitHub | Role |
-| ---- | ------ | ---- |
-| TODO | @TODO | TODO |
-| TODO | @TODO | TODO |
-| TODO | @TODO | TODO |
+| Name | Registration number |
+|---|---|
+| Muhammad Ali | SP24-BCS-078 |
+| Khizar Ahmad | SP24-BCS-062 |
 
----
+## What it does
 
-## Tech stack
+- **Fee and challan:** one challan per student and term, simulated payment, a unique verification code and a QR code. Anyone can check if a challan is genuine, unpaid, rejected or fake.
+- **Course registration:** live seat numbers, an 18 credit hour limit, and a waitlist that gives free seats to the next student automatically.
+- **Date sheet:** room and student clashes are detected before publishing, and later changes are marked as revised.
+- **Online exams:** server-side timer, automatic saving, automatic submission and grading.
+- **Results:** GPA, CGPA, grading scale, marks correction and CSV export.
+- **Admin dashboard:** students, courses, challans, registration windows and reports.
 
-| Layer    | Choice | Why (one line) |
-| -------- | ------ | -------------- |
-| Frontend | TODO   | TODO           |
-| Backend  | TODO   | TODO           |
-| Database | TODO   | TODO           |
+## Technology
 
----
+| Part | Technology |
+|---|---|
+| `frontend/` | React 19, Vite, React Router, GSAP (stamp animation) |
+| `backend/` | Node.js, Express 5, SQLite (built into Node), JWT, bcrypt |
+| `screenshots/` | Student, admin and verify pages |
 
-## Quick start (exact commands)
+## Setup
 
-> Judging requirement: someone must be able to clone, install, seed and run this from the
-> README alone. Keep these commands **correct and copy-pasteable**.
-
-### Prerequisites
-
-- Node.js >= 20 (or the relevant runtime for the chosen stack)
-- A database instance (TODO: name it, and say whether Docker is required)
-
-### 1. Configure environment
+Needs Node.js 22.13 or newer. No database server is needed.
 
 ```bash
-cp .env.example .env
-# then fill in the values below
+git clone https://github.com/khizarahmadd/university-chaos.git
+cd university-chaos
 ```
 
-### 2. Install dependencies
+**1. Backend** (first terminal)
 
 ```bash
-# backend
-cd backend && TODO npm install && cd ..
-# frontend
-cd frontend && TODO npm install && cd ..
+cd backend
+npm install
+cp .env.example .env     # Windows: copy .env.example .env
+npm run seed             # creates the database and loads the official dataset
+npm start
 ```
 
-### 3. Seed the database (repeatable)
+Set `JWT_SECRET` in `.env` to a long random text. If port 5000 is busy, change `PORT` there; the frontend reads the same file.
+
+**2. Frontend** (second terminal)
 
 ```bash
-TODO: seed command
+cd frontend
+npm install
+npm run dev
 ```
 
-Seeding is **repeatable**: running it twice must not duplicate or corrupt data.
+Open the address that Vite prints, normally http://localhost:5173.
 
-### 4. Start the servers
+Run `npm run seed` again shortly before a demo. It resets all data and opens the CSC361 quiz for the next 4 hours.
+
+To scan the QR code of a challan with a phone, start the frontend with `npm run dev -- --host` and open the "Network" address on the computer too. Both devices must be in the same network.
+
+## Demo accounts
+
+| Roll number | Password | Role | Situation |
+|---|---|---|---|
+| ADMIN-001 | Admin@123 | admin | Full access |
+| TCH-001 | Teacher@123 | teacher | Exams and results |
+| FA24-BCS-001 | Student@123 | student | Ayesha, paid, has an open quiz |
+| FA24-BCS-002 | Student@123 | student | Hamza, paid, races Ayesha for the last seat |
+| FA24-BCS-003 | Student@123 | student | Sana, fee unpaid |
+| FA24-BAI-002 | Student@123 | student | Bilal, already 17 credit hours |
+| FA25-BCS-001 | Student@123 | student | Maryam, registration window closed |
+
+A login belongs to one browser tab, so two students can be logged in side by side in two tabs.
+
+Challans for the verify page: `CH-2027S-00040` with code `T3VPD4EV` is genuine, `CH-2027S-00009` is unpaid, `CH-2027S-00045` is rejected, `CH-2027S-93939` does not exist.
+
+## Screenshots
+
+| Log in | Paid challan |
+|---|---|
+| ![Log in page](screenshots/01-login.png) | ![Paid fee challan](screenshots/05-fee-paid.png) |
+| **Course registration** | **Admin dashboard** |
+| ![Course registration](screenshots/06-registration.png) | ![Admin dashboard](screenshots/09-admin-dashboard.png) |
+
+All of them are in [screenshots/](screenshots/).
+
+## Pages
+
+- **Public:** log in, verify a challan
+- **Student:** dashboard, fee and challan, course registration, my courses, my date sheet, take exam, my results, notifications
+- **Admin:** dashboard, courses, challans, registration and reports, exams and date sheet, results, students
+- **Teacher:** exams and date sheet, results
+
+## How the important parts work
+
+- **No overbooking:** the check for a free seat and the +1 are one SQL statement, so two students can never get the same seat. The next one goes to the waitlist and gets a seat automatically when somebody drops.
+- **Double click on Pay:** the payment only works on an unpaid challan. A second click returns the same result and the same code.
+- **Exam timer:** the server sets the deadline. The browser only displays it, so a refresh or a wrong clock changes nothing. Every answer is saved at once, and the server submits the exam if the browser is closed.
+- **Roles:** the frontend hides pages of other roles, and the API checks the role again on every request.
+
+## Load test
+
+With the backend running, in a second terminal:
 
 ```bash
-# backend
-cd backend && TODO start command
-# frontend (second terminal)
-cd frontend && TODO start command
+cd backend
+npm run loadtest
 ```
 
-| Service  | URL |
-| -------- | --- |
-| Frontend | TODO |
-| API      | TODO |
-
-### 5. Demo accounts
-
-All data is **synthetic**. No real CNICs, phone numbers or payment details anywhere.
-
-| Role    | Roll number / Email | Password | Notes |
-| ------- | ------------------- | -------- | ----- |
-| Student | TODO                | TODO     | paid challan |
-| Student | TODO                | TODO     | unpaid challan |
-| Student | TODO                | TODO     | fee defaulter flag |
-| Admin   | TODO                | TODO     | |
-| Teacher | TODO                | TODO     | owns at least one course |
-
----
-
-## Grading scale (required in README)
-
-Per-course percentage → letter grade → grade points. Semester GPA and total CGPA are
-weighted by **course credit hours**.
-
-| Percentage | Letter | Grade points |
-| ---------- | ------ | ------------ |
-| 90–100     | A+     | 4.00         |
-| 85–89      | A      | 4.00         |
-| 80–84      | A-     | 3.67         |
-| 75–79      | B+     | 3.33         |
-| 70–74      | B      | 3.00         |
-| 65–69      | B-     | 2.67         |
-| 60–64      | C+     | 2.33         |
-| 55–59      | C      | 2.00         |
-| 50–54      | D      | 1.00         |
-| below 50   | F      | 0.00         |
-
-GPA = Σ(grade points × credit hours) / Σ(credit hours), calculated over **published results only**.
-
----
-
-## Load test (required)
-
-Fires ~50 simultaneous registrations at a 5-seat course and prints how many succeeded.
-**The answer must be exactly 5.**
-
-```bash
-TODO: load test command
-```
+50 students register for 5 seats at the same moment: exactly 5 are registered and 45 are waitlisted.
 
 Expected output:
 
-```text
-TODO: paste the real output here after running it
+```
+Total requests : 50
+Registered     : 5 (expected exactly 5)
+Waitlisted     : 45
+Seats in DB    : 5/5
+PASS
 ```
 
----
+## Load handling techniques
 
-## Load-handling techniques used
+1. Pagination and filters on large lists
+2. Database indexes on the searched fields
+3. Rate limits on login, registration and the whole API
+4. A 5-second cache for the course list
+5. A staggered registration slot for every student
 
-Tick at least three and describe the real implementation (page 5 of the brief):
+## Grading scale
 
-- [ ] Staggered registration slots by roll-number range or CGPA, with assigned slot shown to the student
-- [ ] Pagination + filtering on all large lists (courses, students, challans)
-- [ ] Database indexes on roll number, challan number, course code
-- [ ] Course-list cache with a few seconds TTL
-- [ ] Rate limiting on login and registration endpoints
-- [ ] Lightweight API responses (no over-fetching)
-- [ ] Loading states, retry messages, optimistic UI
+| Marks % | 85+ | 80 | 75 | 70 | 65 | 60 | 55 | 50 | below 50 |
+|---|---|---|---|---|---|---|---|---|---|
+| Grade | A | A- | B+ | B | B- | C+ | C | D | F |
+| Points | 4.0 | 3.67 | 3.33 | 3.0 | 2.67 | 2.33 | 2.0 | 1.0 | 0 |
 
-**How it actually works:** TODO — one or two sentences per ticked item.
+CGPA = sum(points x credit hours) / sum(credit hours)
 
-**Why seats cannot overbook:** TODO — explain the atomic operation
-(e.g. conditional update / transaction with row lock / unique constraint), not a
-read-then-write.
+## Tests
 
----
+`npm test` in `backend/` runs 21 end-to-end tests on a separate database.
 
-## Module checklist
+## Limitations
 
-Full requirements in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+- The payment is simulated. No real money or card details are used.
+- The cache and rate limits live in the memory of one server. Several servers would need Redis.
+- SQLite allows one writer at a time, which is enough for this load. A larger system would use PostgreSQL or MongoDB.
+- Seat numbers are refreshed every 5 seconds, not pushed live.
+- `npm run dev` is for the demo. For production, run `npm run build` and serve `frontend/dist` with `/api` forwarded to the backend.
 
-| Module | Marks | Done |
-| ------ | ----- | ---- |
-| M1 Authentication & roles | 10 | [ ] |
-| M2 Fee module & fraud prevention | 20 | [ ] |
-| M3 Course registration & fair seats | 25 | [ ] |
-| M4 Exam module & date sheet | 10 | [ ] |
-| M5 Results & CGPA | 5 | [ ] |
-| M6 Admin dashboard | 5 | [ ] |
-| Load handling + load test | 10 | [ ] |
-| UI / UX | 10 | [ ] |
-| Code quality, README, explanation | 5 | [ ] |
-
----
-
-## Repository layout
-
-```text
-backend/       API, data models, seed script, load test script
-frontend/      web application
-screenshots/   at least 8 screenshots (student, admin, verify-challan)
-docs/          requirements, design notes
-.env.example   every variable, no real secrets
-```
-
----
-
-## Known limitations & next steps
-
-Be honest here — judges ask about it, and it is worth real marks.
-
-- TODO: what is faked or simplified (e.g. payment is simulated, no real gateway by design)
-- TODO: what would be improved with more time (e.g. real-time seat counter over WebSocket, PDF challans, dark mode)
+The full API list, all assumptions and a manual test checklist are in [backend/README.md](backend/README.md). The competition requirements are in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
